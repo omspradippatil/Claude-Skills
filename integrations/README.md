@@ -6,7 +6,7 @@ This repository provides an integrated suite of policies, routing rules, and can
 
 ## 1. Ponytail — Minimal Engineering & Simplicity
 
-- **Upstream Source**: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT License, pinned release `v1.2.0`, commit `0f4b3e8`)
+- **Upstream Source**: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT License, pinned release `v5.3.3`, commit `ebd8654`)
 - **Integration Boundary**:
   - **Policies**: The Decision Ladder (YAGNI ➔ Standard Library ➔ Native Platform ➔ Existing Dependency ➔ In-Place Implementation ➔ Minimum Viable Code) and anti-over-engineering rules are integrated directly into [`policies/engineering.md`](../policies/engineering.md) and [`policies/core.md`](../policies/core.md).
   - **Skill**: Canonical on-demand skill at [`.agents/skills/ponytail/SKILL.md`](../.agents/skills/ponytail/SKILL.md) (mirrored to `.claude/skills/ponytail/`).
@@ -17,7 +17,7 @@ This repository provides an integrated suite of policies, routing rules, and can
 
 ## 2. Caveman — Concise Communication & Output Optimization
 
-- **Upstream Source**: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) (Apache-2.0 License, pinned release `v3.1.2`, commit `7c9a1d4`)
+- **Upstream Source**: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) (Apache-2.0 License, pinned release `v5.0.0`, commit `4df9715`)
 - **Integration Boundary**:
   - **Policies**: The Token-Efficiency Contract is integrated into [`policies/core.md`](../policies/core.md); concise communication and lossless technical reporting rules live in [`policies/engineering.md`](../policies/engineering.md).
   - **Skill**: Canonical on-demand skill at [`.agents/skills/caveman/SKILL.md`](../.agents/skills/caveman/SKILL.md) (mirrored to `.claude/skills/caveman/`).
@@ -35,14 +35,14 @@ This repository provides an integrated suite of policies, routing rules, and can
   - **Subagent Delegation**: On platforms supporting subagents (e.g., Antigravity `invoke_subagent`), delegates deep or broad codebase surveys to isolated context, keeping the main session lean.
 - **Skill-Routing Evaluation (Skill Reach Reference)**:
   - Reference: [google/skill-reach](https://github.com/google/skill-reach) (Apache-2.0 License).
-  - Test Suite: [`tests/test-skill-reach.py`](../tests/test-skill-reach.py) executes automated collision detection, cue overlap evaluation, mandatory policy coupling, and false-positive trigger prevention across all 24 skills.
+  - Test Suite: [`tests/test-skill-reach.py`](../tests/test-skill-reach.py) executes automated collision detection, cue overlap evaluation, mandatory policy coupling, and false-positive trigger prevention across all 26 skills.
   - Note: Google Skill Reach is an evaluation suite for skill descriptions and routing accuracy; it is distinct from an active web-research agent.
 
 ---
 
 ## 4. GSD Core — Spec-Driven Complex Development
 
-- **Upstream Source**: [open-gsd/gsd-core](https://github.com/open-gsd/gsd-core) (MIT License, pinned release `v1.0.4`, commit `3e2c1a9`)
+- **Upstream Source**: [open-gsd/gsd-core](https://github.com/open-gsd/gsd-core) (MIT License, pinned release `v1.23.0`, commit `d945501`)
 - **Integration Boundary**:
   - **Skill**: Canonical skill at [`.agents/skills/gsd-core/SKILL.md`](../.agents/skills/gsd-core/SKILL.md) (mirrored to `.claude/skills/gsd-core/`).
   - **5-Phase Loop**: Discuss ➔ Research ➔ Plan ➔ Execute ➔ Verify.
@@ -57,7 +57,7 @@ This repository provides an integrated suite of policies, routing rules, and can
 
 ## 5. Gravitas Core — Engineering Reliability & Evidence-Based Completion
 
-- **Upstream Source**: [udaysharmadev/Gravitas](https://github.com/udaysharmadev/Gravitas) (MIT License, pinned release `v0.9.1`, commit `4b8d7e2`)
+- **Upstream Source**: [udaysharmadev/Gravitas](https://github.com/udaysharmadev/Gravitas) (MIT License, pinned release `v4.0.0+`, commit `e0d22cd`)
 - **Integration Boundary**:
   - **Policies**: The Six Reliability Invariants (Ground before mutating, Stay within scope, Require fresh evidence, Recover intelligently, Meet acceptance criteria, Report honestly) are codified into [`policies/core.md`](../policies/core.md), [`policies/engineering.md`](../policies/engineering.md), and [`policies/testing.md`](../policies/testing.md).
   - **Skill**: Canonical skill at [`.agents/skills/gravitas/SKILL.md`](../.agents/skills/gravitas/SKILL.md) (mirrored to `.claude/skills/gravitas/`).
@@ -69,7 +69,7 @@ This repository provides an integrated suite of policies, routing rules, and can
 
 ## 6. UI/UX Pro Max — Primary Design Authority
 
-- **Upstream Source**: [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT repository license, pinned commit `d14efff`)
+- **Upstream Source**: [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT repository license, pinned commit `968fb31`)
 - **Integration Boundary**: Primary general-purpose UI/UX design skill at [`.agents/skills/ui-ux-pro-max/`](../.agents/skills/ui-ux-pro-max/) (mirrored to `.claude/skills/ui-ux-pro-max/`).
 - **Update Command**: `bash scripts/update-ui-ux-pro-max.sh`.
 

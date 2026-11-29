@@ -51,6 +51,8 @@ examples = [
     ("summarize test logs in concise mode with token compression", {"caveman"}, {"core", "testing"}),
     ("enforce verification gates and evidence based reliability checks", {"gravitas"}, {"core", "testing"}),
     ("migrate domain URLs, update sitemap, and secure authentication against injection", {"seo-marketing", "security-auditor"}, {"core", "seo", "security"}),
+    ("add a reactbits.dev SplitText text animation and micro interaction", {"react-bits"}, {"core"}),
+    ("build a cinematic landing website from a motionsites.ai DESIGN.md prompt", {"motionsites", "ui-ux-pro-max"}, {"core", "frontend"}),
 ]
 for task, expected_skills, expected_policies in examples:
     proc = subprocess.run(

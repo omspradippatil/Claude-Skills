@@ -108,6 +108,10 @@ def test_install_ps1() -> None:
         return
 
     content = install_ps1.read_text(encoding="utf-8")
+    if not content.isascii():
+        errors.append("install.ps1 must be pure ASCII to avoid Windows PowerShell 5.1 UTF-8/BOM parser errors under irm | iex")
+    if re.search(r"(?m)^\s*exit\s+\d+", content):
+        errors.append("install.ps1 uses 'exit' at script level, which closes interactive terminals under irm | iex; use 'return' instead")
     check_balanced_delimiters(content, "install.ps1")
 
     # Check parameter aliases
@@ -149,6 +153,10 @@ def test_uninstall_ps1() -> None:
         return
 
     content = uninstall_ps1.read_text(encoding="utf-8")
+    if not content.isascii():
+        errors.append("uninstall.ps1 must be pure ASCII to avoid Windows PowerShell 5.1 UTF-8/BOM parser errors under irm | iex")
+    if re.search(r"(?m)^\s*exit\s+\d+", content):
+        errors.append("uninstall.ps1 uses 'exit' at script level, which closes interactive terminals under irm | iex; use 'return' instead")
     check_balanced_delimiters(content, "uninstall.ps1")
 
     # Check manifest support for both Windows and POSIX manifests
@@ -181,12 +189,12 @@ def test_batch_wrappers() -> None:
 def test_skills_count() -> None:
     registry = json.loads((ROOT / "skills-lock.json").read_text(encoding="utf-8"))
     skills = registry.get("skills", {})
-    if len(skills) != 24:
-        errors.append(f"Expected 24 registered skills, found {len(skills)}")
+    if len(skills) != 26:
+        errors.append(f"Expected 26 registered skills, found {len(skills)}")
 
     agents_skills = [d.name for d in (ROOT / ".agents/skills").iterdir() if d.is_dir() and (d / "SKILL.md").is_file()]
-    if len(agents_skills) != 24:
-        errors.append(f"Expected 24 canonical skills in .agents/skills, found {len(agents_skills)}")
+    if len(agents_skills) != 26:
+        errors.append(f"Expected 26 canonical skills in .agents/skills, found {len(agents_skills)}")
 
 
 def main() -> int:

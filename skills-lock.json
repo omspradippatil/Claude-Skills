@@ -213,6 +213,22 @@
       "skillPath": ".agents/skills/gravitas/SKILL.md",
       "category": "quality",
       "activateFor": ["gravitas", "reliability", "evidence-based", "verification-gate", "scope-guard"]
+    },
+    "react-bits": {
+      "source": "omspradippatil/Claude-Skills",
+      "sourceType": "github",
+      "referenceUrl": "https://reactbits.dev",
+      "skillPath": ".agents/skills/react-bits/SKILL.md",
+      "category": "frontend",
+      "activateFor": ["react-bits", "reactbits", "reactbits.dev", "animated-component", "shader-background", "text-animation", "micro-interaction", "shadcn-registry"]
+    },
+    "motionsites": {
+      "source": "omspradippatil/Claude-Skills",
+      "sourceType": "github",
+      "referenceUrl": "https://motionsites.ai",
+      "skillPath": ".agents/skills/motionsites/SKILL.md",
+      "category": "ui-ux",
+      "activateFor": ["motionsites", "motionsites.ai", "motion-sites", "design-md", "motion-prompt", "cinematic-landing", "hero-prompt", "restyle-website"]
     }
   }
 }

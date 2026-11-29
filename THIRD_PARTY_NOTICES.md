@@ -2,7 +2,7 @@
 
 ## UI/UX Pro Max
 
-The files under `.agents/skills/ui-ux-pro-max/` and `.claude/skills/ui-ux-pro-max/` were generated from the official `nextlevelbuilder/ui-ux-pro-max-skill` repository using its UI/UX Pro Max CLI, universal target, and bundled offline assets. Upstream source revision: `d14efff` (2026-10-23). The upstream repository LICENSE is MIT. Its copyright and permission notice:
+The files under `.agents/skills/ui-ux-pro-max/` and `.claude/skills/ui-ux-pro-max/` were synced from the official `nextlevelbuilder/ui-ux-pro-max-skill` repository (`.claude/skills/ui-ux-pro-max/`) with its bundled offline assets and references. Upstream source revision: `968fb31` (2026-11-29). The upstream repository LICENSE is MIT. Its copyright and permission notice:
 
 > Copyright (c) 2024 Next Level Builder
 
@@ -15,7 +15,7 @@ See the [upstream license](https://github.com/nextlevelbuilder/ui-ux-pro-max-ski
 Minimal engineering and simplicity principles adapted under `.agents/skills/ponytail/` and `.claude/skills/ponytail/` reference [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail).
 - **License**: MIT License
 - **Copyright**: Copyright (c) 2024 Dietrich Gebert
-- **Upstream Release/Ref**: `v1.2.0` / commit `0f4b3e8`
+- **Upstream Release/Ref**: `v5.3.3` / commit `ebd8654` (2026-11-22)
 - **Notice**: Licensed under the MIT License; see upstream repository for full terms.
 
 ## Caveman
@@ -23,7 +23,7 @@ Minimal engineering and simplicity principles adapted under `.agents/skills/pony
 Concise communication and token optimization instructions under `.agents/skills/caveman/` and `.claude/skills/caveman/` reference [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman).
 - **License**: Apache License, Version 2.0
 - **Copyright**: Copyright (c) 2024 Julius Brussee
-- **Upstream Release/Ref**: `v3.1.2` / commit `7c9a1d4`
+- **Upstream Release/Ref**: `v5.0.0` / commit `4df9715` (2026-11-29)
 - **Notice**: Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.
 
 ## GSD Core (Get Shit Done)
@@ -31,7 +31,7 @@ Concise communication and token optimization instructions under `.agents/skills/
 Spec-driven phased development workflow under `.agents/skills/gsd-core/` and `.claude/skills/gsd-core/` references [open-gsd/gsd-core](https://github.com/open-gsd/gsd-core).
 - **License**: MIT License
 - **Copyright**: Copyright (c) 2024 Open GSD Contributors
-- **Upstream Release/Ref**: `v1.0.4` / commit `3e2c1a9`
+- **Upstream Release/Ref**: `v1.23.0` / commit `d945501` (2026-11-29)
 - **Notice**: Licensed under the MIT License; see upstream repository for full terms.
 
 ## Gravitas Core
@@ -39,7 +39,7 @@ Spec-driven phased development workflow under `.agents/skills/gsd-core/` and `.c
 Engineering reliability invariants and evidence-based completion gates under `.agents/skills/gravitas/` and `.claude/skills/gravitas/` reference [udaysharmadev/Gravitas](https://github.com/udaysharmadev/Gravitas).
 - **License**: MIT License
 - **Copyright**: Copyright (c) 2024 Uday Sharma
-- **Upstream Release/Ref**: `v0.9.1` / commit `4b8d7e2`
+- **Upstream Release/Ref**: `v4.0.0+` / commit `e0d22cd` (2026-11-03)
 - **Notice**: Licensed under the MIT License; see upstream repository for full terms.
 
 ## Google Skill Reach (Reference)

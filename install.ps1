@@ -62,10 +62,10 @@ Interactive:
     install.bat
     irm https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/install.ps1 | iex
 "@
-    exit 0
+    return
 }
 
-# ── Validate Explicit Arguments ───────────────────────────────────────────────
+# -- Validate Explicit Arguments -----------------------------------------------
 if (-not [string]::IsNullOrWhiteSpace($Scope)) {
     $ScopeLower = $Scope.ToLowerInvariant().Trim()
     if ($ScopeLower -ne "project" -and $ScopeLower -ne "global") {
@@ -82,7 +82,7 @@ if (-not [string]::IsNullOrWhiteSpace($Platform)) {
     $Platform = $PlatformLower
 }
 
-# ── Locate Repository Source ──────────────────────────────────────────────────
+# -- Locate Repository Source --------------------------------------------------
 $Repo = $null
 $TempRepo = $null
 
@@ -106,29 +106,73 @@ if ([string]::IsNullOrWhiteSpace($Repo)) {
     }
 }
 
-# 3. Remote execution fallback: clone into temporary folder
+# 3. Remote execution fallback: clone via git or download archive ZIP
 if ([string]::IsNullOrWhiteSpace($Repo)) {
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        throw "git is required to fetch installer source when running outside a local clone."
-    }
-    $TempRepo = Join-Path $env:TEMP ("claude-skills-" + [guid]::NewGuid().ToString("N"))
-    Write-Host "Fetching installer source from git repository..." -ForegroundColor Cyan
+    $TempBase = [IO.Path]::GetTempPath()
+    $TempRepo = Join-Path $TempBase ("claude-skills-" + [guid]::NewGuid().ToString("N"))
+    Write-Host "Fetching Claude-Skills repository..." -ForegroundColor Cyan
+
     $GitRepo = if ($env:CLAUDE_SKILLS_REPO) { $env:CLAUDE_SKILLS_REPO } else { "https://github.com/omspradippatil/Claude-Skills.git" }
-    $GitRef = $env:CLAUDE_SKILLS_REF
-    if (-not [string]::IsNullOrWhiteSpace($GitRef)) {
-        & git clone --depth 1 --branch $GitRef $GitRepo $TempRepo 2>$null
-        if ($LASTEXITCODE -ne 0) { & git clone --depth 1 $GitRepo $TempRepo }
+    $GitRef = if ([string]::IsNullOrWhiteSpace($env:CLAUDE_SKILLS_REF)) { "main" } else { $env:CLAUDE_SKILLS_REF }
+    $Fetched = $false
+
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        # PowerShell 5.1 treats git stderr progress output as a terminating error when ErrorActionPreference=Stop
+        $PrevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        try {
+            & git clone --quiet --depth 1 --branch $GitRef $GitRepo $TempRepo 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                if (Test-Path -LiteralPath $TempRepo) {
+                    Remove-Item -LiteralPath $TempRepo -Recurse -Force -ErrorAction SilentlyContinue
+                }
+                & git clone --quiet --depth 1 $GitRepo $TempRepo 2>&1 | Out-Null
+            }
+            if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath (Join-Path $TempRepo "skills-lock.json"))) {
+                $Fetched = $true
+            }
+        } finally {
+            $ErrorActionPreference = $PrevEap
+        }
+    }
+
+    if (-not $Fetched) {
+        # Fallback: download ZIP archive directly when git is missing or unavailable
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        } catch {
+            # Ignore if platform handles TLS automatically
+        }
+        $ZipBaseUrl = $GitRepo -replace '\.git$', ''
+        $ZipUrl = "$ZipBaseUrl/archive/refs/heads/$GitRef.zip"
+        $ZipFile = Join-Path $TempBase ("claude-skills-" + [guid]::NewGuid().ToString("N") + ".zip")
+        try {
+            New-Item -ItemType Directory -Force -Path $TempRepo | Out-Null
+            Invoke-WebRequest -Uri $ZipUrl -OutFile $ZipFile -UseBasicParsing
+            Expand-Archive -LiteralPath $ZipFile -DestinationPath $TempRepo -Force
+            $ExtractedRoot = Get-ChildItem -LiteralPath $TempRepo -Directory | Where-Object {
+                Test-Path -LiteralPath (Join-Path $_.FullName "skills-lock.json")
+            } | Select-Object -First 1
+            if ($null -ne $ExtractedRoot) {
+                $Repo = $ExtractedRoot.FullName
+                $Fetched = $true
+            }
+        } finally {
+            if (Test-Path -LiteralPath $ZipFile) {
+                Remove-Item -LiteralPath $ZipFile -Force -ErrorAction SilentlyContinue
+            }
+        }
     } else {
-        & git clone --depth 1 $GitRepo $TempRepo
+        $Repo = $TempRepo
     }
-    if ($LASTEXITCODE -ne 0 -or (-not (Test-Path -LiteralPath (Join-Path $TempRepo "skills-lock.json")))) {
-        throw "Failed to fetch repository from git ($GitRepo)."
+
+    if (-not $Fetched -or [string]::IsNullOrWhiteSpace($Repo) -or (-not (Test-Path -LiteralPath (Join-Path $Repo "skills-lock.json")))) {
+        throw "Failed to fetch repository from $GitRepo. Install Git or check network connectivity."
     }
-    $Repo = $TempRepo
 }
 
 try {
-    # ── Discover Available Skills ─────────────────────────────────────────────
+    # -- Discover Available Skills ---------------------------------------------
     $AvailableSkills = @()
     $AgentsSkillsDir = Join-Path $Repo ".agents/skills"
     if (Test-Path -LiteralPath $AgentsSkillsDir) {
@@ -139,8 +183,8 @@ try {
 
     $RecommendedSkills = @("ui-ux-pro-max", "api-architecture", "testing-qa", "security-auditor", "devops-cicd", "state-management")
 
-    # ── Parse Skills Parameter ────────────────────────────────────────────────
-    $ParsedSkills = [System.Collections.Generic.List[string]]::new()
+    # -- Parse Skills Parameter ------------------------------------------------
+    $ParsedSkills = New-Object 'System.Collections.Generic.List[string]'
     foreach ($item in $Skills) {
         if (-not [string]::IsNullOrWhiteSpace($item)) {
             foreach ($sub in $item.Split(',')) {
@@ -152,19 +196,19 @@ try {
         }
     }
 
-    # ── Interactive Mode Detection ────────────────────────────────────────────
+    # -- Interactive Mode Detection --------------------------------------------
     $IsExplicit = $false
     if ($All -or $Minimal -or $DoUninstall -or $Force -or $NonInteractive -or ($ParsedSkills.Count -gt 0) -or (-not [string]::IsNullOrWhiteSpace($Scope)) -or (-not [string]::IsNullOrWhiteSpace($Platform))) {
         $IsExplicit = $true
     }
 
-    $HasConsole = $false
+    $HasConsole = [Environment]::UserInteractive
     try {
-        if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
-            $HasConsole = $true
+        if ([Console]::IsInputRedirected) {
+            $HasConsole = $false
         }
     } catch {
-        $HasConsole = $false
+        # Hosts without a standard console handle (e.g. ISE) still support Read-Host
     }
 
     function Ask-User([string]$PromptText, [string]$DefaultValue = "") {
@@ -176,23 +220,23 @@ try {
         return $ans.Trim()
     }
 
-    # ── Interactive Menu ──────────────────────────────────────────────────────
+    # -- Interactive Menu ------------------------------------------------------
     if (-not $IsExplicit -and $HasConsole) {
         Write-Host ""
-        Write-Host "╔═════════════════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-        Write-Host "║        ⚡ Claude-Skills — Cross-Platform AI Agent Suite                 ║" -ForegroundColor Cyan
-        Write-Host "║           Claude Code · Antigravity · Cursor · Codex                    ║" -ForegroundColor Cyan
-        Write-Host "╚═════════════════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+        Write-Host "+=======================================================================+" -ForegroundColor Cyan
+        Write-Host "|        Claude-Skills - Cross-Platform AI Agent Suite                  |" -ForegroundColor Cyan
+        Write-Host "|        Claude Code | Antigravity | Cursor | Codex                     |" -ForegroundColor Cyan
+        Write-Host "+=======================================================================+" -ForegroundColor Cyan
         Write-Host ""
 
         # Step 1: Target Scope
         if ([string]::IsNullOrWhiteSpace($Scope)) {
             Write-Host "Where would you like to install?" -ForegroundColor White
-            Write-Host "  1) 📁 Current Project ($((Get-Location).Path))" -ForegroundColor Cyan
-            Write-Host "  2) 🌍 Global          ($env:USERPROFILE)" -ForegroundColor Cyan
+            Write-Host "  1) Current Project ($((Get-Location).Path))" -ForegroundColor Cyan
+            Write-Host "  2) Global          ($env:USERPROFILE)" -ForegroundColor Cyan
             Write-Host ""
             $targetChoice = Ask-User "Select target [1-2] (default: 1): " "1"
-            if ($targetChoice -eq "2" -or $targetChoice.ToLower() -eq "global") {
+            if ($targetChoice -eq "2" -or $targetChoice.ToLowerInvariant() -eq "global") {
                 $Scope = "global"
             } else {
                 $Scope = "project"
@@ -203,13 +247,13 @@ try {
         # Step 2: Target Platform
         if ([string]::IsNullOrWhiteSpace($Platform)) {
             Write-Host "Which AI platform / agent are you configuring?" -ForegroundColor White
-            Write-Host "  1) 🤖 Claude Code       (.claude/skills)" -ForegroundColor Cyan
-            Write-Host "  2) ⚡ Antigravity / AGY (.gemini/config/skills or .agents/skills)" -ForegroundColor Cyan
-            Write-Host "  3) 🖱️  Cursor            (.cursor/skills)" -ForegroundColor Cyan
-            Write-Host "  4) 🧠 Codex / Agents    (.agents/skills)" -ForegroundColor Cyan
+            Write-Host "  1) Claude Code       (.claude/skills)" -ForegroundColor Cyan
+            Write-Host "  2) Antigravity / AGY (.gemini/config/skills or .agents/skills)" -ForegroundColor Cyan
+            Write-Host "  3) Cursor            (.cursor/skills)" -ForegroundColor Cyan
+            Write-Host "  4) Codex / Agents    (.agents/skills)" -ForegroundColor Cyan
             Write-Host ""
             $platformChoice = Ask-User "Select platform [1-4] (default: 1): " "1"
-            switch ($platformChoice.ToLower()) {
+            switch ($platformChoice.ToLowerInvariant()) {
                 "2" { $Platform = "antigravity" }
                 "antigravity" { $Platform = "antigravity" }
                 "3" { $Platform = "cursor" }
@@ -222,13 +266,13 @@ try {
             Write-Host ""
         }
 
-        # Step 3: What all to install
-        Write-Host "What all would you like to install?" -ForegroundColor White
-        Write-Host "  1) 🚀 All Skills        (Install all $($AvailableSkills.Count) domain skills)" -ForegroundColor Cyan
-        Write-Host "  2) ⭐ Recommended Pack  (ui-ux-pro-max, api-architecture, testing-qa, security-auditor, devops-cicd, state-management)" -ForegroundColor Cyan
-        Write-Host "  3) 🎯 Custom Selection  (Choose specific skills from catalog)" -ForegroundColor Cyan
-        Write-Host "  4) 📄 Minimal           (Policies and task router only — no specialist skills)" -ForegroundColor Cyan
-        Write-Host "  5) 🗑️  Uninstall         (Remove installed skills and clean up)" -ForegroundColor Red
+        # Step 3: What to install
+        Write-Host "What would you like to install?" -ForegroundColor White
+        Write-Host "  1) All Skills        (Install all $($AvailableSkills.Count) domain skills)" -ForegroundColor Cyan
+        Write-Host "  2) Recommended Pack  (ui-ux-pro-max, api-architecture, testing-qa, security-auditor, devops-cicd, state-management)" -ForegroundColor Cyan
+        Write-Host "  3) Custom Selection  (Choose specific skills from catalog)" -ForegroundColor Cyan
+        Write-Host "  4) Minimal           (Policies and task router only - no specialist skills)" -ForegroundColor Cyan
+        Write-Host "  5) Uninstall         (Remove installed skills and clean up)" -ForegroundColor Red
         Write-Host ""
         $suiteChoice = Ask-User "Select option [1-5] (default: 1): " "1"
         switch ($suiteChoice) {
@@ -279,7 +323,7 @@ try {
         }
     }
 
-    # ── Default Fallbacks ─────────────────────────────────────────────────────
+    # -- Default Fallbacks -----------------------------------------------------
     if ([string]::IsNullOrWhiteSpace($Scope)) { $Scope = "project" }
     if ([string]::IsNullOrWhiteSpace($Platform)) { $Platform = "agents" }
 
@@ -291,19 +335,19 @@ try {
     }
     $SelectedSkills = $ParsedSkills.ToArray()
 
-    # ── Handle Uninstallation ─────────────────────────────────────────────────
+    # -- Handle Uninstallation -------------------------------------------------
     if ($DoUninstall) {
         $UninstallScript = Join-Path $Repo "uninstall.ps1"
         if (Test-Path -LiteralPath $UninstallScript) {
             $DestDir = if ($Scope -eq "global") { $env:USERPROFILE } else { (Get-Location).Path }
             & $UninstallScript -Target $DestDir
-            exit $LASTEXITCODE
+            return
         } else {
             throw "uninstall.ps1 not found in $Repo"
         }
     }
 
-    # ── Validate Selected Skills ──────────────────────────────────────────────
+    # -- Validate Selected Skills ----------------------------------------------
     foreach ($Name in $SelectedSkills) {
         if ($Name -notmatch "^[a-z0-9]+(-[a-z0-9]+)*$") {
             throw "Invalid skill name: $Name"
@@ -314,7 +358,7 @@ try {
         }
     }
 
-    # ── Platform Skill Folder Setup ───────────────────────────────────────────
+    # -- Platform Skill Folder Setup -------------------------------------------
     $Target = if ($Scope -eq "global") { $env:USERPROFILE } else { (Get-Location).Path }
     $SkillRoot = switch ($Platform) {
         "claude" { ".claude/skills" }
@@ -328,13 +372,14 @@ try {
         New-Item -ItemType Directory -Force -Path $Target | Out-Null
     }
 
-    # ── Existing Installation Detection ───────────────────────────────────────
+    # -- Existing Installation Detection ---------------------------------------
     $ExistingDetected = $false
     if (Test-Path -LiteralPath $Manifest) {
         $ExistingDetected = $true
     } else {
         foreach ($check in @("CLAUDE.md", "AGENTS.md", "GEMINI.md", ".cursor/rules/always-on.mdc", ".cursor", "policies/core.md", "policies", $SkillRoot)) {
-            if (Test-Path -LiteralPath (Join-Path $Target $check)) {
+            $checkPath = Join-Path $Target ($check.Replace("/", [IO.Path]::DirectorySeparatorChar))
+            if (Test-Path -LiteralPath $checkPath) {
                 $ExistingDetected = $true
                 break
             }
@@ -348,18 +393,18 @@ try {
             $ow = Ask-User "Override existing configuration and use force for all files? [Y/n]: " "y"
             if ($ow -match '^[Yy]$' -or [string]::IsNullOrWhiteSpace($ow)) {
                 $Force = $true
-                Write-Host "✔ Force override enabled." -ForegroundColor Green
+                Write-Host "[OK] Force override enabled." -ForegroundColor Green
             } else {
                 Write-Host "Installation cancelled." -ForegroundColor Red
-                exit 1
+                return
             }
         } else {
             throw "Refusing to overwrite existing installation in $Target without -Force."
         }
     }
 
-    # ── Copy Managed Files ────────────────────────────────────────────────────
-    $Entries = [System.Collections.Generic.List[string]]::new()
+    # -- Copy Managed Files ----------------------------------------------------
+    $Entries = New-Object 'System.Collections.Generic.List[string]'
 
     function Copy-ManagedFile([string]$Source, [string]$Relative) {
         $NormalizedRel = $Relative.Replace("\", "/").TrimStart('/')
@@ -387,13 +432,13 @@ try {
 
     # Base router, platform rules, and policies
     foreach ($Name in @("CLAUDE.md", "AGENTS.md", "GEMINI.md", "skills-lock.json", "scripts/route-task.py")) {
-        $FilePath = Join-Path $Repo $Name
+        $FilePath = Join-Path $Repo ($Name.Replace("/", [IO.Path]::DirectorySeparatorChar))
         if (Test-Path -LiteralPath $FilePath) {
             Copy-ManagedFile $FilePath $Name
         }
     }
 
-    $CursorRule = Join-Path $Repo ".cursor/rules/always-on.mdc"
+    $CursorRule = Join-Path $Repo (".cursor/rules/always-on.mdc".Replace("/", [IO.Path]::DirectorySeparatorChar))
     if (Test-Path -LiteralPath $CursorRule) {
         Copy-ManagedFile $CursorRule ".cursor/rules/always-on.mdc"
     }
@@ -407,7 +452,7 @@ try {
 
     # Specialist skills
     foreach ($Name in $SelectedSkills) {
-        $SourceSkill = Join-Path (Join-Path $Repo ".agents/skills") $Name
+        $SourceSkill = Join-Path (Join-Path $Repo (".agents/skills".Replace("/", [IO.Path]::DirectorySeparatorChar))) $Name
         $ResolvedSkillDir = (Resolve-Path -LiteralPath $SourceSkill).Path
         Get-ChildItem -LiteralPath $ResolvedSkillDir -File -Recurse | ForEach-Object {
             $RelInsideSkill = $_.FullName.Substring($ResolvedSkillDir.Length).TrimStart('\', '/').Replace('\', '/')
@@ -415,12 +460,13 @@ try {
         }
     }
 
-    $Entries | Set-Content -LiteralPath $Manifest -Encoding utf8
+    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllLines($Manifest, $Entries, $Utf8NoBom)
 
     Write-Host ""
-    Write-Host "══════════════════════════════════════════════════════════════════════" -ForegroundColor Green
-    Write-Host "  ✅ Installation complete!" -ForegroundColor Green
-    Write-Host "══════════════════════════════════════════════════════════════════════" -ForegroundColor Green
+    Write-Host "======================================================================" -ForegroundColor Green
+    Write-Host "  [OK] Installation complete!" -ForegroundColor Green
+    Write-Host "======================================================================" -ForegroundColor Green
     Write-Host "  Destination:      $Target" -ForegroundColor White
     Write-Host "  Platform:         $Platform ($SkillRoot)" -ForegroundColor White
     if ($SelectedSkills.Count -gt 0) {

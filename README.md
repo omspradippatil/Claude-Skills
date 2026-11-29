@@ -2,7 +2,7 @@
 
 A disciplined, cross-agent collection of engineering policies and task-specific skills. The repository keeps its own policy source in `policies/`, uses focused skills under `.agents/skills/`, mirrors them deterministically to `.claude/skills/`, and provides lightweight adapters for Claude Code, Antigravity, Codex, and Cursor.
 
-The repository contains **24 active skills**, with universal Token-Efficiency rules and Six Reliability Invariants (Gravitas Core) active across all workflows.
+The repository contains **26 active skills**, with universal Token-Efficiency rules and Six Reliability Invariants (Gravitas Core) active across all workflows.
 
 ---
 
@@ -21,12 +21,12 @@ The repository contains **24 active skills**, with universal Token-Efficiency ru
 This repository integrates five core disciplines into a unified cross-platform architecture:
 
 ### 1. Ponytail — Minimal Engineering & Simplicity
-- **Upstream**: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT, `v1.2.0`, commit `0f4b3e8`).
+- **Upstream**: [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT, `v5.3.3`, commit `ebd8654`).
 - **Function**: Enforces "The Decision Ladder" (YAGNI ➔ Standard Library ➔ Native Platform Feature ➔ Existing Dependency ➔ In-Place Implementation ➔ Minimum Viable Code). Eliminates premature abstractions, wrapper bloat, and speculative configuration while preserving type safety, validation, and accessibility.
 - **Skill**: [`ponytail`](.agents/skills/ponytail/SKILL.md). Universal rules codified in [`policies/engineering.md`](policies/engineering.md).
 
 ### 2. Caveman — Concise Communication & Output Optimization
-- **Upstream**: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) (Apache-2.0, `v3.1.2`, commit `7c9a1d4`).
+- **Upstream**: [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) (Apache-2.0, `v5.0.0`, commit `4df9715`).
 - **Function**: Eliminates conversational pleasantries, repetitive restatements, and filler while preserving 100% technical precision (exact code, commands, paths, identifiers, stack traces, and security findings). Condenses large tool responses without lossy data mutation.
 - **Skill**: [`caveman`](.agents/skills/caveman/SKILL.md). Universal rules codified in [`policies/core.md`](policies/core.md). Optional local proxy (`@caveman-ai/cli`) is strictly opt-in and not auto-installed.
 
@@ -38,12 +38,12 @@ This repository integrates five core disciplines into a unified cross-platform a
 - **Skill**: [`agent-research`](.agents/skills/agent-research/SKILL.md).
 
 ### 4. GSD Core — Spec-Driven Complex Development
-- **Upstream**: [open-gsd/gsd-core](https://github.com/open-gsd/gsd-core) (MIT, `v1.0.4`, commit `3e2c1a9`).
+- **Upstream**: [open-gsd/gsd-core](https://github.com/open-gsd/gsd-core) (MIT, `v1.23.0`, commit `d945501`).
 - **Function**: Enforces a 5-phase loop (**Discuss ➔ Research ➔ Plan ➔ Execute ➔ Verify**) for complex milestones, multi-file refactoring, and multi-service builds. Persists state in markdown artifacts (`PROJECT.md`, `ROADMAP.md`, or task state) to prevent context rot. Not forced onto simple bug fixes or trivial edits.
 - **Skill**: [`gsd-core`](.agents/skills/gsd-core/SKILL.md).
 
 ### 5. Gravitas Core — Engineering Reliability & Evidence-Based Completion
-- **Upstream**: [udaysharmadev/Gravitas](https://github.com/udaysharmadev/Gravitas) (MIT, `v0.9.1`, commit `4b8d7e2`).
+- **Upstream**: [udaysharmadev/Gravitas](https://github.com/udaysharmadev/Gravitas) (MIT, `v4.0.0+`, commit `e0d22cd`).
 - **Function**: Enforces the Six Reliability Invariants:
   1. *Ground before mutating*: Read files, callers, and tests before editing.
   2. *Stay within scope*: Identify and adhere to declared write scopes.
@@ -55,12 +55,14 @@ This repository integrates five core disciplines into a unified cross-platform a
 
 ---
 
-## Skill Catalog (24 Active Skills)
+## Skill Catalog (26 Active Skills)
 
 | Skill | Category | Purpose |
 |---|---|---|
 | `ui-ux-pro-max` | UI/UX | Primary UI/UX design intelligence, design systems, and components |
+| `motionsites` | UI/UX | MotionSites (`motionsites.ai`) cinematic prompts, `DESIGN.md`, and 12-part choreography |
 | `ux-research` | UI/UX | Usability heuristics, cognitive load reduction, UX writing |
+| `react-bits` | Frontend | React Bits (`reactbits.dev`) copy-paste/CLI/MCP animated components, text & shader backgrounds |
 | `web-animation` | Frontend | Performant, accessible CSS, Framer Motion, and GSAP motion |
 | `assets-media` | Performance | WebP/AVIF images, font loading, Core Web Vitals (LCP, CLS) |
 | `state-management` | Frontend | Zustand, Redux, TanStack Query, XState client state |
@@ -119,7 +121,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/omspradippatil/Claude-Sk
 # Non-interactive: minimal project install (router and policies only)
 bash install.sh --target project --minimal
 
-# Non-interactive: install all 24 domain skills
+# Non-interactive: install all 26 domain skills
 bash install.sh --target project --platform claude --all
 
 # Non-interactive: select exact skills
@@ -182,7 +184,7 @@ The integration was evaluated against standard agent interaction baselines acros
 Run the repository's automated test suite:
 
 ```bash
-# 1. Validate structure, entry points, and 24 canonical skills
+# 1. Validate structure, entry points, and 26 canonical skills
 npm run validate
 
 # 2. Run policy checks and full routing evaluation suite

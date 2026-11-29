@@ -32,7 +32,7 @@ Options:
   -All, -a      All-in-one uninstall: removes from both current directory and user profile
   -Help, -h     Show this help message
 "@
-    exit 0
+    return
 }
 
 function Uninstall-Path([string]$Dir) {
@@ -97,7 +97,7 @@ function Uninstall-Path([string]$Dir) {
         }
     }
 
-    Write-Host "✔ Removed $Removed unchanged installed files from $Dir; kept $Kept changed or missing files." -ForegroundColor Green
+    Write-Host "[OK] Removed $Removed unchanged installed files from $Dir; kept $Kept changed or missing files." -ForegroundColor Green
 }
 
 if ($All) {
@@ -120,7 +120,7 @@ if ($All) {
     } else {
         Write-Host "All-in-one uninstall complete!" -ForegroundColor Green
     }
-    exit 0
+    return
 }
 
 if ([string]::IsNullOrWhiteSpace($Target)) {
