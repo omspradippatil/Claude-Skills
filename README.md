@@ -102,17 +102,31 @@ This repository integrates five core disciplines into a unified cross-platform a
 
 ## Installation & Removal
 
-Requirements: Git and Bash (or PowerShell on Windows).
+Requirements: Git and Bash (macOS / Linux) or PowerShell 5.1+ (Windows).
 
-### One-line remote install (interactive)
-
-Run directly in terminal to download from GitHub and choose what to install:
+### macOS & Linux (One-line Remote Install & Uninstall)
 
 ```bash
+# Install (interactive setup menu):
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/install.sh)"
+
+# Uninstall (removes only manifest-recorded, unchanged files):
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/uninstall.sh)"
 ```
 
-### Direct terminal execution from clone
+### Windows PowerShell (One-line Remote Install & Uninstall)
+
+```powershell
+# Install (interactive setup menu):
+irm https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/install.ps1 | iex
+
+# Uninstall (removes only manifest-recorded, unchanged files):
+irm https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/uninstall.ps1 | iex
+```
+
+### Direct Execution from Local Clone
+
+**macOS & Linux (Bash):**
 
 ```bash
 # Interactive setup menu (prompts for scope, platform, and skill pack)
@@ -131,16 +145,16 @@ bash install.sh --target project --platform agents --skills ui-ux-pro-max,gsd-co
 bash uninstall.sh
 ```
 
-### Windows (PowerShell & Command Prompt)
+**Windows (PowerShell & Command Prompt):**
 
 ```powershell
-# PowerShell One-liner:
-irm https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/install.ps1 | iex
+# Interactive setup menu:
+.\install.ps1
 
-# Local PowerShell execution:
+# Non-interactive: select exact skills
 .\install.ps1 -Scope project -Platform agents -Skills gsd-core,agent-research,ponytail
 
-# PowerShell uninstall:
+# Safe uninstall:
 .\uninstall.ps1
 ```
 

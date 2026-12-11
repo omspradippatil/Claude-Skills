@@ -59,6 +59,21 @@ ask_user() {
   printf -v "$var_name" "%s" "$response"
 }
 
+sha256_file() {
+  local target_file="$1"
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$target_file" 2>/dev/null | awk '{print $1}'
+  elif command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$target_file" 2>/dev/null | awk '{print $1}'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 "$target_file" 2>/dev/null | awk '{print $NF}'
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$target_file" 2>/dev/null
+  else
+    return 1
+  fi
+}
+
 uninstall_directory() {
   local dir="$1"
   dir="$(cd "$dir" 2>/dev/null && pwd || echo "$dir")"
@@ -75,7 +90,11 @@ uninstall_directory() {
     case "/$relative/" in /*/../*|*\\*) echo "Unsafe manifest path; skipping: $relative" >&2; continue ;; esac
     [[ "$relative" != /* ]] || { echo "Unsafe absolute manifest path: $relative" >&2; continue; }
     local file="$dir/$relative"
-    if [[ -f "$file" ]] && [[ "$(shasum -a 256 "$file" | awk '{print $1}')" == "$expected" ]]; then
+    local actual=""
+    if [[ -f "$file" ]]; then
+      actual="$(sha256_file "$file" || true)"
+    fi
+    if [[ -n "$actual" && "$actual" == "$expected" ]]; then
       rm "$file"; removed=$((removed + 1))
     else
       echo "Kept changed or missing file: $file"

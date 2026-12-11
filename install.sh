@@ -324,6 +324,21 @@ fi
 TMP_MANIFEST="$(mktemp)"
 trap 'rm -f "$TMP_MANIFEST"; [[ -z "${REPO_TMP:-}" ]] || rm -rf "$REPO_TMP"' EXIT
 
+sha256_file() {
+  local target_file="$1"
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$target_file" 2>/dev/null | awk '{print $1}'
+  elif command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$target_file" 2>/dev/null | awk '{print $1}'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 "$target_file" 2>/dev/null | awk '{print $NF}'
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$target_file" 2>/dev/null
+  else
+    return 1
+  fi
+}
+
 copy_file() {
   local source="$1" relative="$2"
   local destination="$DEST/$relative"
@@ -343,7 +358,7 @@ copy_file() {
   fi
   mkdir -p "$(dirname "$destination")"
   cp -f "$source" "$destination"
-  digest="$(shasum -a 256 "$destination" 2>/dev/null | awk '{print $1}')"
+  digest="$(sha256_file "$destination" || true)"
   [[ -n "$digest" ]] || { echo "Unable to calculate SHA-256 for $destination" >&2; return 1; }
   printf '%s\t%s\n' "$relative" "$digest" >> "$TMP_MANIFEST"
 }

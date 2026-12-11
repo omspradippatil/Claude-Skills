@@ -166,14 +166,16 @@
       <p class="eyebrow">Install</p>
       <h2>Interactive terminal or script setup</h2>
       <p class="section-intro">Run directly in terminal to interactively select your platform and skills, or pass non-interactive flags.</p>
-      <pre class="code"><code># Interactive one-liner via terminal:
+      <pre class="code"><code># macOS &amp; Linux (Install / Uninstall):
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/uninstall.sh)"
+
+# Windows PowerShell (Install / Uninstall):
+irm https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/omspradippatil/Claude-Skills/main/uninstall.ps1 | iex
 
 # Or run directly in local clone:
-./install.sh
-
-# Non-interactive minimal install:
-bash install.sh --target project --minimal</code></pre>
+./install.sh</code></pre>
       <a href="https://github.com/omspradippatil/Claude-Skills/blob/main/docs/installation.md">Installation details</a>
     </section>
 

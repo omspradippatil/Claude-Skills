@@ -100,12 +100,14 @@ function Uninstall-Path([string]$Dir) {
     Write-Host "[OK] Removed $Removed unchanged installed files from $Dir; kept $Kept changed or missing files." -ForegroundColor Green
 }
 
+$UserHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
+
 if ($All) {
     Write-Host "== Running All-in-One Uninstall ==" -ForegroundColor Cyan
     $Found = $false
     $LocalDirs = @((Get-Location).Path)
-    if ($env:USERPROFILE -and ((Get-Location).Path -ne $env:USERPROFILE)) {
-        $LocalDirs += $env:USERPROFILE
+    if ($UserHome -and ((Get-Location).Path -ne $UserHome)) {
+        $LocalDirs += $UserHome
     }
     foreach ($d in $LocalDirs) {
         $m1 = Join-Path $d ".claude-skills-install.windows.manifest"
@@ -127,7 +129,7 @@ if ([string]::IsNullOrWhiteSpace($Target)) {
     $LocalProject = (Get-Location).Path
     $mLocal1 = Join-Path $LocalProject ".claude-skills-install.windows.manifest"
     $mLocal2 = Join-Path $LocalProject ".claude-skills-install.manifest"
-    $GlobalProfile = $env:USERPROFILE
+    $GlobalProfile = $UserHome
     $mGlobal1 = if ($GlobalProfile) { Join-Path $GlobalProfile ".claude-skills-install.windows.manifest" } else { "" }
     $mGlobal2 = if ($GlobalProfile) { Join-Path $GlobalProfile ".claude-skills-install.manifest" } else { "" }
 

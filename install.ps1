@@ -335,11 +335,13 @@ try {
     }
     $SelectedSkills = $ParsedSkills.ToArray()
 
+    $UserHome = if ($env:USERPROFILE) { $env:USERPROFILE } else { $HOME }
+
     # -- Handle Uninstallation -------------------------------------------------
     if ($DoUninstall) {
         $UninstallScript = Join-Path $Repo "uninstall.ps1"
         if (Test-Path -LiteralPath $UninstallScript) {
-            $DestDir = if ($Scope -eq "global") { $env:USERPROFILE } else { (Get-Location).Path }
+            $DestDir = if ($Scope -eq "global") { $UserHome } else { (Get-Location).Path }
             & $UninstallScript -Target $DestDir
             return
         } else {
@@ -359,7 +361,7 @@ try {
     }
 
     # -- Platform Skill Folder Setup -------------------------------------------
-    $Target = if ($Scope -eq "global") { $env:USERPROFILE } else { (Get-Location).Path }
+    $Target = if ($Scope -eq "global") { $UserHome } else { (Get-Location).Path }
     $SkillRoot = switch ($Platform) {
         "claude" { ".claude/skills" }
         "cursor" { ".cursor/skills" }
